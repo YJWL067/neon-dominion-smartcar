@@ -40,6 +40,12 @@ ESP32-S3 四驱智能车的完整软件：Android 控制 APP、主板和副板�
 - **作品中的 AI**：APP 的 LD14 雷达移动障碍物识别，使用在 Ultralytics YOLOv8n 预训练权重上微调的模型。训练数据由本项目脚本合成，或由本车 LD14 采集，在手机端用 LiteRT 推理，只用于提示和预警。
 - **开发中的 AI**：从 2026-11-21 起使用 Claude Code 辅助编写部分代码和文档，仿真演示平台主要由 AI 编写。AI 参与的提交都带 `Co-Authored-By: Claude` 署名。需求、整体设计、硬件和实车测试由作者完成。
 
-## 第三方组件
+## 许可证
 
-使用的开源组件及其许可见 [android-app/THIRD_PARTY_NOTICES.md](android-app/THIRD_PARTY_NOTICES.md)。雷达 AI 模型由 Ultralytics YOLOv8 微调得到，受 AGPL-3.0 约束。
+本仓库（APP、固件、仿真平台及 Release 中的安装包）以 [GNU Affero General Public License v3.0](LICENSE) 发布。
+
+Copyright (C) 2026 YJWL067
+
+选择 AGPL-3.0，是因为 APP 内置的雷达 AI 模型由 Ultralytics YOLOv8（AGPL-3.0）微调得到。按此许可，你可以使用、修改和再分发本项目；分发修改后的版本，或通过网络向他人提供修改后的版本时，须以同一许可公开对应源码。本项目不提供任何担保。
+
+使用的其他开源组件仍按各自的许可证使用（Apache-2.0、MIT 等），见 [android-app/THIRD_PARTY_NOTICES.md](android-app/THIRD_PARTY_NOTICES.md)。
