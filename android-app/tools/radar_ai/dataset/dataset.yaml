@@ -1,0 +1,5 @@
+path: C:/Users/32935/Desktop/智能车控制APP/tools/radar_ai/dataset
+train: images/train
+val: images/val
+names:
+  0: moving_obstacle

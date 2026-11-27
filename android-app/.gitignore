@@ -1,0 +1,52 @@
+/local.properties
+/obs-secrets.properties
+/tianditu-secrets.properties
+/vehicle-secrets.properties
+/.gradle/
+/.idea/
+/.kotlin/
+/build/
+/app/build/
+*.jks
+*.keystore
+
+# Generated Android packages and diagnostics
+*.apk
+*.aab
+*.apks
+*.hprof
+*.log
+
+# Local UI/ADB visual verification captures
+/baseline-ui.png
+/ui-*.png
+
+# Python training environments and caches (datasets/models remain tracked)
+/tools/radar_ai/.venv/
+/tools/radar_ai/.venv-export/
+**/__pycache__/
+*.py[cod]
+*.cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ultralytics/
+
+# Local cloud/signing configuration
+*.env
+!.env.example
+google-services.json
+keystore.properties
+
+# Synthetic v2 dataset is regenerated deterministically by generate_synthetic_ld14.py
+/tools/radar_ai/dataset_v2/
+# v2 run: keep config, metrics, curves and best.pt; skip duplicates (the exported
+# TFLite is the one bundled in app/src/main/assets/models) and bulky batch previews
+/tools/radar_ai/runs/moving_obstacle_synthetic_v2/*.jpg
+/tools/radar_ai/runs/moving_obstacle_synthetic_v2/weights/last.pt
+/tools/radar_ai/runs/moving_obstacle_synthetic_v2/weights/best.onnx
+/tools/radar_ai/runs/moving_obstacle_synthetic_v2/weights/best_saved_model/
+
+# Ultralytics pretrained weight (auto-downloaded) and TFLite export calibration sample
+/yolov8n.pt
+/calibration_image_sample_data_*.npy

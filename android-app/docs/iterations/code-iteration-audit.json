@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-09-13",
+  "scope": "Source only; excludes build/.gradle/.idea/.git, AI run outputs, binaries, images, datasets and secret/local property files.",
+  "combined": {
+    "files": 58,
+    "total": 13523,
+    "code": 12607,
+    "comments": 220,
+    "blank": 696
+  },
+  "projects": [
+    {
+      "name": "车端固件",
+      "path": "C:\\Users\\32935\\Desktop\\智能车",
+      "totals": {
+        "files": 23,
+        "total": 2952,
+        "code": 2552,
+        "comments": 141,
+        "blank": 259
+      },
+      "languages": {
+        "C++": {
+          "files": 8,
+          "total": 1725,
+          "code": 1529,
+          "comments": 55,
+          "blank": 141
+        },
+        "C/C++ Header": {
+          "files": 13,
+          "total": 680,
+          "code": 562,
+          "comments": 46,
+          "blank": 72
+        },
+        "Arduino": {
+          "files": 2,
+          "total": 547,
+          "code": 461,
+          "comments": 40,
+          "blank": 46
+        }
+      },
+      "git_commits": 5,
+      "working_tree_changes": 0,
+      "latest_commit": "d4d907d|2026-09-13|docs: update firmware feature and protocol guide"
+    },
+    {
+      "name": "Android APP",
+      "path": "C:\\Users\\32935\\Desktop\\智能车控制APP",
+      "totals": {
+        "files": 35,
+        "total": 10571,
+        "code": 10055,
+        "comments": 79,
+        "blank": 437
+      },
+      "languages": {
+        "Kotlin": {
+          "files": 6,
+          "total": 10046,
+          "code": 9577,
+          "comments": 76,
+          "blank": 393
+        },
+        "Python": {
+          "files": 2,
+          "total": 210,
+          "code": 178,
+          "comments": 0,
+          "blank": 32
+        },
+        "Android XML": {
+          "files": 19,
+          "total": 147,
+          "code": 146,
+          "comments": 1,
+          "blank": 0
+        },
+        "Gradle Kotlin": {
+          "files": 3,
+          "total": 132,
+          "code": 122,
+          "comments": 0,
+          "blank": 10
+        },
+        "JSON Config": {
+          "files": 2,
+          "total": 12,
+          "code": 12,
+          "comments": 0,
+          "blank": 0
+        },
+        "Properties": {
+          "files": 2,
+          "total": 15,
+          "code": 12,
+          "comments": 2,
+          "blank": 1
+        },
+        "ProGuard": {
+          "files": 1,
+          "total": 9,
+          "code": 8,
+          "comments": 0,
+          "blank": 1
+        }
+      },
+      "git_commits": 8,
+      "working_tree_changes": 0,
+      "latest_commit": "8950676|2026-09-13|feat: add secure GitHub app update delivery"
+    }
+  ],
+  "iterations": {
+    "auditable_git_commits": 13,
+    "firmware_git_commits": 5,
+    "app_git_commits": 8,
+    "uncommitted_changed_files": 0,
+    "app_version_code": 11,
+    "app_version_name": "1.1.0",
+    "main_firmware": "1.6.1",
+    "node_firmware": "1.6.1",
+    "protocol_version": 9
+  }
+}

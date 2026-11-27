@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON DOMINION · 固件级仿真演示平台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◆</span>
+    <div>
+      <div class="title">NEON DOMINION 固件级仿真演示平台</div>
+      <div class="subtitle">主板 / 副板固件原样运行 · 硬件按寄存器与字节逐级模拟</div>
+    </div>
+  </div>
+  <div class="chips">
+    <div class="chip"><span class="k">虚拟时间</span><span class="v mono" id="chipTime">--</span></div>
+    <div class="chip"><span class="k">主板</span><span class="v" id="chipMain">--</span></div>
+    <div class="chip"><span class="k">副板</span><span class="v" id="chipNode">--</span></div>
+    <div class="chip"><span class="k">CAR-WIFI 客户端</span><span class="v mono" id="chipClients">0</span></div>
+    <div class="chip"><span class="k">平台</span><span class="v" id="chipPlatform">连接中</span></div>
+    <div class="chip"><span class="k">网页控制端</span><span class="v" id="chipControl">未连接</span></div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="left">
+    <div class="card map-card">
+      <div class="card-head">
+        <span>场地俯视图 <small>24 m × 16 m · 真值与固件数据叠加</small></span>
+        <div class="toggles">
+          <label><input type="checkbox" id="showLidar" checked> 固件点云</label>
+          <label><input type="checkbox" id="showRays"> 真实射线</label>
+          <label><input type="checkbox" id="showTrail" checked> 轨迹</label>
+          <label><input type="checkbox" id="showGps" checked> GPS 定位点</label>
+          <label><input type="checkbox" id="follow"> 跟随小车</label>
+        </div>
+      </div>
+      <div class="canvas-wrap"><canvas id="map"></canvas>
+        <div class="map-legend">
+          <span><i class="dot cyan"></i>固件上报的 LD14 点云</span>
+          <span><i class="dot amber"></i>固件 GPS 位置</span>
+          <span><i class="line green"></i>真实航向</span>
+          <span><i class="line magenta"></i>固件导航航向</span>
+          <span><i class="cross"></i>APP 估计位置</span>
+        </div>
+        <div class="map-hint" id="mapHint">拖动小车可以搬到别处 · 拖动空白处平移 · 滚轮缩放</div>
+        <div class="hud" id="hud">
+          <div><span>车速</span><b class="mono" id="hudSpeed">--</b></div>
+          <div><span>真实航向</span><b class="mono" id="hudHeading">--</b></div>
+          <div><span>固件航向</span><b class="mono" id="hudNav">--</b></div>
+          <div><span>电池</span><b class="mono" id="hudBat">--</b></div>
+          <div><span>LD14 最近</span><b class="mono" id="hudNear">--</b></div>
+        </div>
+        <div class="banners" id="banners"></div>
+        <div class="caption hidden" id="caption"><div class="cap-title" id="capTitle"></div><div class="cap-text" id="capText"></div><div class="cap-steps" id="capSteps"></div><button class="small" id="capStop">停止演示</button></div>
+        <div class="map-tools">
+          <button class="small" id="btnFit" title="显示整个场地">全场</button>
+          <button class="small" id="btnClearTrail" title="清除轨迹">清轨迹</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drive-row">
+      <div class="card drive-card">
+        <div class="card-head"><span>网页遥控 <small>通过主板 WebSocket，与 APP 用同一套协议</small></span>
+          <label class="switch"><input type="checkbox" id="takeControl"><span></span> 接管控制</label></div>
+        <div class="drive">
+          <div class="joystick disabled" id="joystick"><div class="knob" id="knob"></div><div class="joy-off">勾选「接管控制」</div></div>
+          <div class="drive-side">
+            <div class="kv"><span>vx（负为前进）</span><b class="mono" id="cmdVx">0</b></div>
+            <div class="kv"><span>vy（正为右转）</span><b class="mono" id="cmdVy">0</b></div>
+            <div class="kv"><span>序号 command_seq</span><b class="mono" id="cmdSeq">0</b></div>
+            <label class="slider">速度上限 <input type="range" id="speedLimit" min="10" max="100" value="60"><b id="speedLimitText">60%</b></label>
+            <div class="btns">
+              <button class="danger" id="btnEstop">急停</button>
+              <button id="btnRelease">解除急停</button>
+              <button id="btnHorn">鸣笛</button>
+              <button id="btnImuCal">IMU 校准</button>
+            </div>
+            <div class="hint">键盘：W/S 前后 · A/D 转向 · 空格 急停 · R 解除 · H 鸣笛</div>
+          </div>
+        </div>
+      </div>
+      <div class="card truth-card">
+        <div class="card-head"><span>车辆真值</span></div>
+        <div class="grid2">
+          <div class="kv"><span>车速</span><b class="mono" id="tSpeed">--</b></div>
+          <div class="kv"><span>横摆角速度</span><b class="mono" id="tYaw">--</b></div>
+          <div class="kv"><span>航向</span><b class="mono" id="tHeading">--</b></div>
+          <div class="kv"><span>里程</span><b class="mono" id="tOdo">--</b></div>
+          <div class="kv"><span>横滚 / 俯仰</span><b class="mono" id="tAtt">--</b></div>
+          <div class="kv"><span>位置</span><b class="mono" id="tPos">--</b></div>
+          <div class="kv"><span>电池</span><b class="mono" id="tBat">--</b></div>
+          <div class="kv"><span>电流</span><b class="mono" id="tCur">--</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <nav class="tabs" id="tabs">
+      <button data-tab="main" class="active">主板</button>
+      <button data-tab="node">副板</button>
+      <button data-tab="nav">航点导航</button>
+      <button data-tab="demo">一键演示</button>
+      <button data-tab="faults">故障注入</button>
+      <button data-tab="logs">串口日志</button>
+      <button data-tab="json">遥测 JSON</button>
+      <button data-tab="about">说明</button>
+    </nav>
+
+    <div class="tab-body" data-body="main">
+      <div class="card">
+        <div class="card-head"><span>控制链路实时曲线 <small>最近 20 s · 前进为正</small></span><span class="muted" id="chartMainNote"></span></div>
+        <canvas class="chart" id="chartMain" height="150"></canvas>
+        <div class="chart-legend" id="legendMain"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>L298N 四路电机 <small>引脚真值（GPIO 电平 + LEDC 占空比）</small></span><span class="badge" id="driverBadge">--</span></div>
+        <div class="wheels">
+          <div class="wheel" id="w0"><div class="wl">左前 <small>REAR_IN3/IN4 · EN GPIO21</small></div><div class="bar"><i></i></div><div class="wv mono">--</div></div>
+          <div class="wheel" id="w1"><div class="wl">右前 <small>REAR_IN1/IN2 · EN GPIO14</small></div><div class="bar"><i></i></div><div class="wv mono">--</div></div>
+          <div class="wheel" id="w2"><div class="wl">左后 <small>FRONT_IN3/IN4 · EN GPIO9</small></div><div class="bar"><i></i></div><div class="wv mono">--</div></div>
+          <div class="wheel" id="w3"><div class="wl">右后 <small>FRONT_IN1/IN2 · EN GPIO8</small></div><div class="bar"><i></i></div><div class="wv mono">--</div></div>
+        </div>
+        <div class="grid3">
+          <div class="kv"><span>固件左侧 vl</span><b class="mono" id="fVl">--</b></div>
+          <div class="kv"><span>固件右侧 vr</span><b class="mono" id="fVr">--</b></div>
+          <div class="kv"><span>指令年龄</span><b class="mono" id="fCmdAge">--</b></div>
+          <div class="kv"><span>急停锁存</span><b id="fEstop">--</b></div>
+          <div class="kv"><span>接受 / 拒绝</span><b class="mono" id="fCmds">--</b></div>
+          <div class="kv"><span>蜂鸣器 GPIO1</span><b id="fBuzzer">--</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>状态灯与系统</span></div>
+        <div class="led-row">
+          <div class="led" id="led"></div>
+          <div>
+            <div class="led-state" id="ledState">--</div>
+            <div class="muted" id="ledRgb">GPIO48 RGB --</div>
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="kv"><span>主板固件</span><b class="mono" id="fFw">--</b></div>
+          <div class="kv"><span>运行时间</span><b class="mono" id="fUptime">--</b></div>
+          <div class="kv"><span>复位原因</span><b id="fReset">--</b></div>
+          <div class="kv"><span>可用堆内存</span><b class="mono" id="fHeap">--</b></div>
+          <div class="kv"><span>loop() 频率</span><b class="mono" id="fLoops">--</b></div>
+          <div class="kv"><span>FreeRTOS 任务</span><b class="mono" id="fCpu">--</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>电源与环境 <small>真值 → ADC/时序 → 固件</small></span></div>
+        <table class="cmp">
+          <tr><th></th><th>真值</th><th>固件上报</th></tr>
+          <tr><td>电池电压</td><td class="mono" id="cBatT">--</td><td class="mono" id="cBatF">--</td></tr>
+          <tr><td>温度 DHT11</td><td class="mono" id="cTempT">--</td><td class="mono" id="cTempF">--</td></tr>
+          <tr><td>湿度 DHT11</td><td class="mono" id="cHumT">--</td><td class="mono" id="cHumF">--</td></tr>
+          <tr><td>DHT11 状态</td><td id="cDhtT">--</td><td id="cDhtF">--</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-body hidden" data-body="node">
+      <div class="card">
+        <div class="card-head"><span>横摆角速度 <small>真值（顺时针为正）与固件 MPU6050 读数</small></span></div>
+        <canvas class="chart" id="chartImu" height="130"></canvas>
+        <div class="chart-legend" id="legendImu"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>GPS <small>NMEA 字节流 → 副板解析 → 板间帧 → 主板</small></span><span class="badge" id="gpsBadge">--</span></div>
+        <table class="cmp">
+          <tr><th></th><th>真值</th><th>固件上报</th></tr>
+          <tr><td>定位</td><td id="gFixT">--</td><td id="gFixF">--</td></tr>
+          <tr><td>卫星 / HDOP</td><td class="mono" id="gSatT">--</td><td class="mono" id="gSatF">--</td></tr>
+          <tr><td>纬度</td><td class="mono" id="gLatT">--</td><td class="mono" id="gLatF">--</td></tr>
+          <tr><td>经度</td><td class="mono" id="gLonT">--</td><td class="mono" id="gLonF">--</td></tr>
+          <tr><td>速度 / 航迹</td><td class="mono" id="gSpdT">--</td><td class="mono" id="gSpdF">--</td></tr>
+          <tr><td>波特率</td><td class="mono" id="gBaudT">--</td><td class="mono" id="gBaudF">--</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>MPU6050 <small>I²C 寄存器 → 互补滤波</small></span><span class="badge" id="imuBadge">--</span></div>
+        <table class="cmp">
+          <tr><th></th><th>真值</th><th>固件上报</th></tr>
+          <tr><td>横滚</td><td class="mono" id="iRollT">--</td><td class="mono" id="iRollF">--</td></tr>
+          <tr><td>俯仰</td><td class="mono" id="iPitchT">--</td><td class="mono" id="iPitchF">--</td></tr>
+          <tr><td>横摆角速度</td><td class="mono" id="iRateT">--</td><td class="mono" id="iRateF">--</td></tr>
+          <tr><td>航向</td><td class="mono" id="iHeadT">--</td><td class="mono" id="iHeadF">--</td></tr>
+          <tr><td>陀螺零偏</td><td class="mono" id="iBiasT">--</td><td class="mono" id="iBiasF">--</td></tr>
+          <tr><td>安装倾角</td><td class="mono" id="iMountT">--</td><td class="mono" id="iMountF">--</td></tr>
+        </table>
+        <div class="cal"><div class="cal-bar"><i id="calBar"></i></div><span id="calText">校准状态 --</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>LD14 激光雷达 <small>47 字节包 · CRC8 · 光学中心修正</small></span><span class="badge" id="lidarBadge">--</span></div>
+        <div class="grid3">
+          <div class="kv"><span>转速</span><b class="mono" id="lHz">--</b></div>
+          <div class="kv"><span>有效点数</span><b class="mono" id="lPts">--</b></div>
+          <div class="kv"><span>帧号</span><b class="mono" id="lFrame">--</b></div>
+          <div class="kv"><span>包错误</span><b class="mono" id="lErr">--</b></div>
+          <div class="kv"><span>丢弃帧</span><b class="mono" id="lDrop">--</b></div>
+          <div class="kv"><span>最近障碍</span><b class="mono" id="lNear">--</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>板间链路 <small>UART 460800 · CRC16</small></span><span class="badge" id="linkBadge">--</span></div>
+        <div class="grid3">
+          <div class="kv"><span>正确帧</span><b class="mono" id="kOk">--</b></div>
+          <div class="kv"><span>CRC 错误</span><b class="mono" id="kCrc">--</b></div>
+          <div class="kv"><span>序号间隙</span><b class="mono" id="kGap">--</b></div>
+          <div class="kv"><span>数据年龄</span><b class="mono" id="kAge">--</b></div>
+          <div class="kv"><span>副板运行</span><b class="mono" id="kUp">--</b></div>
+          <div class="kv"><span>线上字节 主→副 / 副→主</span><b class="mono" id="kBytes">--</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-body hidden" data-body="nav">
+      <div class="card">
+        <div class="card-head"><span>航点任务 <small>算法移植自 APP（WaypointGuidance.kt），只用固件上报的 GPS / 航向 / LD14</small></span><b id="navMode">待机</b></div>
+        <div class="variant" id="variantBox">
+          <span>副板固件</span>
+          <button class="small" data-variant="original">原版</button>
+          <button class="small" data-variant="yawfix">航向修正版（仿真预览）</button>
+          <span class="muted variant-note" id="variantNote"></span>
+        </div>
+        <div class="nav-status" id="navStatus">--</div>
+        <div class="btns">
+          <button class="primary" id="navStart">开始任务</button>
+          <button id="navPause">暂停</button>
+          <button id="navStopBtn">停止</button>
+          <button id="navHome">返航</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>航点</span>
+          <div class="toggles"><button class="small" id="navAddMode">地图打点</button><button class="small" id="navSample">示例航线</button><button class="small" id="navClear">清空</button></div></div>
+        <div class="wp-list" id="wpList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>参数 <small>默认值与 APP 一致（到点半径按场地大小改为 1.5 m）</small></span></div>
+        <label class="slider wide">到点半径 <input type="range" id="navRadius" min="0.5" max="8" step="0.5" value="1.5"><b id="navRadiusText">1.5 m</b></label>
+        <label class="slider wide">导航最大速度 <input type="range" id="navSpeed" min="10" max="100" value="45"><b id="navSpeedText">45%</b></label>
+        <label class="slider wide">导航最大转向 <input type="range" id="navSteer" min="20" max="100" value="70"><b id="navSteerText">70%</b></label>
+        <label class="slider wide">雷达停车距离 <input type="range" id="navStop" min="0.2" max="2" step="0.05" value="0.45"><b id="navStopText">0.45 m</b></label>
+        <div class="row">
+          <label><input type="checkbox" id="navAvoid" checked> LD14 避障保护</label>
+          <label><input type="checkbox" id="navPriority" checked> 雷达优先（避障链路不可用时暂停导航）</label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>APP 导航看到的数据 <small>来自固件遥测，不是仿真真值</small></span></div>
+        <div class="grid2">
+          <div class="kv"><span>滤波后位置</span><b class="mono" id="navPos">--</b></div>
+          <div class="kv"><span>GPS 质量分</span><b class="mono" id="navQuality">--</b></div>
+          <div class="kv"><span>航向 / 来源</span><b class="mono" id="navHeading">--</b></div>
+          <div class="kv"><span>目标距离 / 方位</span><b class="mono" id="navTargetInfo">--</b></div>
+          <div class="kv"><span>航向误差</span><b class="mono" id="navError">--</b></div>
+          <div class="kv"><span>导航输出</span><b class="mono" id="navCmd">--</b></div>
+        </div>
+        <div class="kv"><span>LD14 扇区最近距离 (m)</span><b class="mono" id="navSectors">--</b></div>
+      </div>
+    </div>
+
+    <div class="tab-body hidden" data-body="demo">
+      <div class="card">
+        <div class="card-head"><span>一键演示 <small>自动操作并逐步讲解，适合现场或录屏</small></span></div>
+        <p class="muted demo-intro">每个演示都会自动勾选「接管控制」，通过主板 WebSocket 按 APP 协议操作，地图上方会显示当前步骤。演示过程中可以随时点「停止演示」。</p>
+        <div class="demo-list" id="demoList"></div>
+      </div>
+    </div>
+
+    <div class="tab-body hidden" data-body="faults">
+      <div class="card">
+        <div class="card-head"><span>传感器与线路故障</span></div>
+        <div class="fault-grid">
+          <label class="fault"><input type="checkbox" data-fault="gpsBlocked"><span>GPS 遮挡（进入室内）</span></label>
+          <label class="fault"><input type="checkbox" data-fault="gpsAntennaOpen"><span>GPS 天线开路</span></label>
+          <label class="fault"><input type="checkbox" data-fault="lidarUnplugged"><span>LD14 断线</span></label>
+          <label class="fault"><input type="checkbox" data-fault="lidarDirty"><span>LD14 镜头脏污</span></label>
+          <label class="fault"><input type="checkbox" data-fault="imuUnplugged"><span>MPU6050 掉线</span></label>
+          <label class="fault"><input type="checkbox" data-fault="dhtUnplugged"><span>DHT11 断线</span></label>
+          <label class="fault"><input type="checkbox" data-fault="dhtNoisy"><span>DHT11 时序受扰</span></label>
+          <label class="fault"><input type="checkbox" data-fault="boardLinkCut"><span>拔掉主副板 UART</span></label>
+          <label class="fault"><input type="checkbox" id="linkNoise"><span>UART 比特翻转干扰</span></label>
+          <label class="fault"><input type="checkbox" data-fault="bumpyGround"><span>颠簸路面</span></label>
+          <label class="fault"><input type="checkbox" data-fault="movingObstacle" checked><span>移动障碍物（行人）</span></label>
+          <label class="fault"><input type="checkbox" id="pauseHeartbeat"><span>网页控制端停发心跳</span></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>电源与复位</span></div>
+        <div class="btn-grid">
+          <button data-act="reset" data-board="0">主板按 EN 复位</button>
+          <button data-act="reset" data-board="1">副板按 EN 复位</button>
+          <button data-act="power" data-board="0" id="pwr0">主板断电</button>
+          <button data-act="power" data-board="1" id="pwr1">副板断电</button>
+          <button data-act="apCrash">CAR-WIFI 热点掉线</button>
+          <button data-act="nvsClear" data-board="1">擦除副板 NVS</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>环境与参数</span></div>
+        <label class="slider wide">电池电量 <input type="range" id="soc" min="0" max="100" value="86"><b id="socText">86%</b></label>
+        <label class="slider wide">环境温度 <input type="range" id="envT" min="0" max="45" value="26"><b id="envTText">26 °C</b></label>
+        <label class="slider wide">环境湿度 <input type="range" id="envH" min="10" max="95" value="58"><b id="envHText">58 %</b></label>
+        <div class="row">
+          <label>GPS 模块波特率
+            <select id="gpsBaud"><option value="115200">115200（出厂）</option><option value="9600">9600</option><option value="38400">38400</option><option value="57600">57600</option></select></label>
+          <label>仿真倍率
+            <select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×（实时）</option><option value="2">2×</option></select></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>平台事件</span></div>
+        <div class="events" id="events"></div>
+      </div>
+    </div>
+
+    <div class="tab-body hidden" data-body="logs">
+      <div class="card log-card">
+        <div class="card-head"><span>USB 串口输出</span>
+          <div class="toggles">
+            <label><input type="checkbox" class="logf" value="0" checked> 主板</label>
+            <label><input type="checkbox" class="logf" value="1" checked> 副板</label>
+            <label><input type="checkbox" class="logf" value="-1" checked> 平台</label>
+            <button id="clearLog" class="small">清空</button>
+          </div>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+
+    <div class="tab-body hidden" data-body="json">
+      <div class="card log-card">
+        <div class="card-head"><span>主板最近一帧遥测</span><span class="muted mono" id="jsonMeta">--</span></div>
+        <pre class="json" id="json">等待遥测…</pre>
+      </div>
+    </div>
+
+    <div class="tab-body hidden" data-body="about">
+      <div class="card about">
+        <div class="card-head"><span>这个平台在做什么</span></div>
+        <p>主板 <b>SmartCarMain</b> 和副板 <b>GpsImuNode</b> 的 Arduino 固件<b>一行不改</b>，各自编译成一个 DLL，在电脑上按虚拟时间运行。固件调用的每一个硬件接口都由平台模拟：</p>
+        <ul>
+          <li><b>电机</b>：读取 L298N 的 IN1–IN4 电平和 EN 引脚的 LEDC 占空比，按直流电机反电动势模型算轮上扭矩，再算四驱差速车的平动与转动（含原地转向的轮胎侧滑阻力）。</li>
+          <li><b>电池</b>：3S 锂电池开路电压曲线 + 内阻压降，经 30 kΩ/7.5 kΩ 分压送到 ADC，叠加电机 PWM 尖峰。</li>
+          <li><b>DHT11</b>：按数据手册在 GPIO2 上生成 80 µs 应答和 40 位 26/70 µs 脉宽，固件用 CPU 周期计数逐位解码。</li>
+          <li><b>MPU6050</b>：I²C 寄存器级模型（睡眠位、量程、采样率），按真实比力和角速度出原始值，含零偏、温漂、安装倾斜和振动噪声。</li>
+          <li><b>GPS</b>：10 Hz 的 GNRMC/GNGGA/GNVTG 语句按 115200 波特率逐字节发出，冷启动、遮挡、天线开路都会改变语句内容。</li>
+          <li><b>LD14</b>：每 5.2 ms 一包 47 字节（CRC8），点距由场地射线求得并反推光学中心修正，含噪声与偶发闪点。</li>
+          <li><b>主副板 UART</b>：460800 波特率逐字节计时，可拔线、可注入比特翻转。</li>
+          <li><b>Wi-Fi</b>：主板的 WebSocket（80）和 OTA（8080）是电脑上的真实端口，APP 和本页面都按真实协议连接。</li>
+        </ul>
+        <p>左侧是真实世界（仿真真值），右侧是固件处理后上报给 APP 的数据，两者的差别就是固件滤波、解析和保护逻辑的效果。</p>
+        <p class="muted">模型参数（质量、电机、摩擦）为估计值，只影响运动的快慢，不影响对固件逻辑的判断。实车仍需实地测试。</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+<script src="nav.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Arduino / ESP32 generated output
+**/build/
+*.elf
+*.map
+*.bin
+*.hex
+*.uf2
+*.lst
+*.d
+*.o
+*.a
+sdkconfig
+sdkconfig.old
+build.options.json
+flash_args
+
+# Local board credentials (copy from the tracked examples)
+SmartCarMain/main_secrets.h
+GpsImuNode/node_secrets.h
+
+# Editor / operating system
+.idea/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+.DS_Store

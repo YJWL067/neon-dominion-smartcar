@@ -1,0 +1,171 @@
+{
+  "generated_at": "2026-09-16",
+  "scope": "Git-tracked source across Android APP and ESP32 firmware repositories; build outputs, secrets and local caches excluded.",
+  "totals": {
+    "source_files": 61,
+    "effective_code_lines": 13002,
+    "physical_lines": 14059,
+    "comments": 324,
+    "blank": 733,
+    "git_commits": 23,
+    "tracked_files": 749,
+    "tracked_bytes": 83211111,
+    "documentation_files": 17,
+    "image_files": 343
+  },
+  "versions": {
+    "app": "1.5.1",
+    "version_code": "16",
+    "main": "1.6.1",
+    "node": "1.6.1",
+    "protocol": "9"
+  },
+  "components": {
+    "Android 配置资源": {
+      "files": 23,
+      "total": 300,
+      "code": 282,
+      "blank": 10,
+      "comment": 8
+    },
+    "Android APP 核心": {
+      "files": 9,
+      "total": 10505,
+      "code": 10011,
+      "blank": 418,
+      "comment": 76
+    },
+    "Android 自动测试": {
+      "files": 4,
+      "total": 92,
+      "code": 78,
+      "blank": 14,
+      "comment": 0
+    },
+    "雷达 AI 工具链": {
+      "files": 2,
+      "total": 210,
+      "code": 178,
+      "blank": 32,
+      "comment": 0
+    },
+    "ESP32 副板固件": {
+      "files": 10,
+      "total": 1214,
+      "code": 1016,
+      "blank": 104,
+      "comment": 94
+    },
+    "ESP32 主板固件": {
+      "files": 13,
+      "total": 1738,
+      "code": 1437,
+      "blank": 155,
+      "comment": 146
+    }
+  },
+  "repositories": {
+    "android": {
+      "tracked_files": 720,
+      "tracked_bytes": 83076191,
+      "source": {
+        "Android 配置资源": {
+          "files": 23,
+          "total": 300,
+          "code": 282,
+          "blank": 10,
+          "comment": 8
+        },
+        "Android APP 核心": {
+          "files": 9,
+          "total": 10505,
+          "code": 10011,
+          "blank": 418,
+          "comment": 76
+        },
+        "Android 自动测试": {
+          "files": 4,
+          "total": 92,
+          "code": 78,
+          "blank": 14,
+          "comment": 0
+        },
+        "雷达 AI 工具链": {
+          "files": 2,
+          "total": 210,
+          "code": 178,
+          "blank": 32,
+          "comment": 0
+        }
+      },
+      "languages": {
+        "Gradle Kotlin": {
+          "files": 3,
+          "code": 120
+        },
+        "ProGuard": {
+          "files": 1,
+          "code": 7
+        },
+        "XML": {
+          "files": 19,
+          "code": 155
+        },
+        "Kotlin": {
+          "files": 13,
+          "code": 10089
+        },
+        "Python": {
+          "files": 2,
+          "code": 178
+        }
+      },
+      "docs": 13,
+      "images": 343,
+      "binaries": 8,
+      "commits": 18,
+      "latest": "c133516|2026-09-16|docs: add v1.5.1 release changelog",
+      "dirty": 0
+    },
+    "firmware": {
+      "tracked_files": 29,
+      "tracked_bytes": 134920,
+      "source": {
+        "ESP32 副板固件": {
+          "files": 10,
+          "total": 1214,
+          "code": 1016,
+          "blank": 104,
+          "comment": 94
+        },
+        "ESP32 主板固件": {
+          "files": 13,
+          "total": 1738,
+          "code": 1437,
+          "blank": 155,
+          "comment": 146
+        }
+      },
+      "languages": {
+        "Arduino": {
+          "files": 2,
+          "code": 432
+        },
+        "C++": {
+          "files": 8,
+          "code": 1502
+        },
+        "C/C++ Header": {
+          "files": 13,
+          "code": 519
+        }
+      },
+      "docs": 4,
+      "images": 0,
+      "binaries": 0,
+      "commits": 5,
+      "latest": "d4d907d|2026-09-13|docs: update firmware feature and protocol guide",
+      "dirty": 0
+    }
+  }
+}

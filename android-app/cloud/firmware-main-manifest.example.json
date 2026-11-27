@@ -1,0 +1,6 @@
+{
+  "target": "main",
+  "version": "1.0.1",
+  "object_key": "智能车固件/main/SmartCarMain-1.0.1.bin",
+  "sha256": "将这里替换为固件文件的64位小写SHA-256"
+}
