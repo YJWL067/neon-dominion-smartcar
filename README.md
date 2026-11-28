@@ -25,6 +25,8 @@ ESP32-S3 四驱智能车的完整软件：Android 控制 APP、主板和副板�
 | [`firmware/`](firmware) | ESP32-S3 固件：`SmartCarMain` 主板（电机、通信、OTA），`GpsImuNode` 副板（GPS、MPU6050、LD14），固件 1.8.0 | [README](firmware/README.md)、[完整接线文档](firmware/完整接线文档.md) |
 | [`sil-platform/`](sil-platform) | 固件仿真演示平台源码：C++ 仿真内核（模拟 Arduino-ESP32、传感器、电机和车辆物理）+ 网页界面 | [README](sil-platform/README.md) |
 
+使用方法（安装、连车、驾驶、航点导航、固件升级、仿真平台、常见问题）见 [使用说明.pdf](使用说明.pdf)（另有 [Word 版](使用说明.docx)）。
+
 开发过程、全部提交记录和已知问题见 [开发记录与已知问题.txt](开发记录与已知问题.txt)。
 
 ## 构建
